@@ -3207,7 +3207,29 @@ header{background:linear-gradient(90deg,#b00000,#8c0000 55%,#5e0000)!important}
             if (el && !el.disabled && !el.classList.contains('quiz-opt-btn')) bunyi('klik');
         }, true);
     })();
-    </script>
+    
+/* Safari memutus sambungan huruf Arab bila warna berganti di tengah kata.
+   Zero-width joiner (U+200D) di batas dua span berwarna memaksa huruf tetap bersambung. */
+(function () {
+  var ZWJ = '\u200D', antri = false;
+  function proses() {
+    antri = false;
+    var daftar = document.querySelectorAll('span[class*="c-"]');
+    for (var i = 0; i < daftar.length; i++) {
+      var s = daftar[i], p = s.previousSibling;
+      if (!p || p.nodeType !== 1 || p.tagName !== 'SPAN' || s.dataset.zj) continue;
+      var a = p.lastChild, b = s.firstChild;
+      if (!a || !b || a.nodeType !== 3 || b.nodeType !== 3) continue;
+      s.dataset.zj = '1';
+      if (a.nodeValue.slice(-1) !== ZWJ) a.nodeValue += ZWJ;
+      if (b.nodeValue.charAt(0) !== ZWJ) b.nodeValue = ZWJ + b.nodeValue;
+    }
+  }
+  function jadwal() { if (!antri) { antri = true; requestAnimationFrame(proses); } }
+  new MutationObserver(jadwal).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', jadwal);
+})();
+</script>
     <script>/* Halaman masuk: email bebas, password harus cocok dengan salah satu sidik (SHA-256) */
 (function () {
   'use strict';
