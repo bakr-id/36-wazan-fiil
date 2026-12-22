@@ -271,6 +271,7 @@ header{background:linear-gradient(90deg,#b00000,#8c0000 55%,#5e0000)!important}
                 <!-- Action Buttons -->
                 <div class="flex items-center gap-2 sm:gap-3">
                     <button type="button" id="btn-suara" aria-label="Suara" class="flex items-center justify-center w-10 h-10 rounded-xl bg-white/10 border border-white/20"><svg id="ikon-suara" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg></button>
+                    <button type="button" id="btn-home" aria-label="Beranda" class="flex items-center justify-center w-10 h-10 rounded-xl bg-white/10 border border-white/20"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>
                     <button type="button" id="btn-menu" aria-label="Menu" class="flex items-center justify-center w-10 h-10 rounded-xl bg-white/10 border border-white/20 text-xl">☰</button>
                 </div>
             </div>
@@ -2738,9 +2739,9 @@ header{background:linear-gradient(90deg,#b00000,#8c0000 55%,#5e0000)!important}
                             <th class="py-1">Dhamir</th><th>Wazan</th><th>Mauzun</th></tr></thead>
                         <tbody>${people.map((d, i) => `
                             <tr class="border-t border-slate-200">
-                                <td dir="rtl" class="font-arabic text-base text-slate-500 py-1">${DHAMIR[d]}</td>
-                                <td dir="rtl" class="font-arabic text-xl py-1">${w[key][i]}</td>
-                                <td dir="rtl" class="font-arabic text-xl font-bold py-1">${z[key][i]}</td>
+                                <td dir="rtl" class="font-arabic text-slate-500 py-1" style="font-size:19px">${DHAMIR[d]}</td>
+                                <td dir="rtl" class="font-arabic py-1" style="font-size:28px;line-height:1.7">${w[key][i]}</td>
+                                <td dir="rtl" class="font-arabic font-bold py-1" style="font-size:28px;line-height:1.7">${z[key][i]}</td>
                             </tr>`).join('')}
                         </tbody>
                     </table>
@@ -2887,14 +2888,13 @@ header{background:linear-gradient(90deg,#b00000,#8c0000 55%,#5e0000)!important}
             const baris = (judul, data, tebal) => `
                 <div class="mt-3">
                     <div dir="ltr" class="text-center text-slate-500" style="font-size:12px;font-weight:700;margin-bottom:6px">${judul}</div>
-                    <div dir="rtl" class="text-center" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px">
+                    <div dir="rtl" class="text-center" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px">
                         ${SIGHAT.map(([latin, arab], i) => `
                             <div data-sighat style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden">
                                 <div class="text-slate-500 py-1" style="background:#f1f5f9">
-                                    <div class="font-arabic text-sm">${arab}</div>
-                                    <div dir="ltr" style="font-size:10px">${latin}</div>
+                                    <div class="font-arabic" style="font-size:16px;line-height:1.5">${arab}</div>
                                 </div>
-                                <div class="font-arabic" style="font-size:22px;font-weight:${tebal};padding:6px 2px">${data[i]}</div>
+                                <div class="font-arabic" style="font-size:30px;line-height:1.7;font-weight:${tebal};padding:6px 2px">${data[i]}</div>
                             </div>`).join('')}
                     </div>
                 </div>`;
@@ -3212,6 +3212,8 @@ header{background:linear-gradient(90deg,#b00000,#8c0000 55%,#5e0000)!important}
    Zero-width joiner (U+200D) di batas dua span berwarna memaksa huruf tetap bersambung. */
 (function () {
   var ZWJ = '\u200D', antri = false;
+  // Huruf yang tidak menyambung ke huruf sesudahnya
+  var TIDAK_SAMBUNG = 'ا\u0623\u0625\u0622\u0671دذرزو\u0624\u0629ء\u0626'.replace('\u0626', '');
   function proses() {
     antri = false;
     var daftar = document.querySelectorAll('span[class*="c-"]');
@@ -3221,6 +3223,10 @@ header{background:linear-gradient(90deg,#b00000,#8c0000 55%,#5e0000)!important}
       var a = p.lastChild, b = s.firstChild;
       if (!a || !b || a.nodeType !== 3 || b.nodeType !== 3) continue;
       s.dataset.zj = '1';
+      // Hanya huruf yang memang bisa menyambung ke kiri yang diberi pengait.
+      var t = a.nodeValue.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u200D\u200C]/g, '');
+      var akhir = t.charAt(t.length - 1);
+      if (!akhir || TIDAK_SAMBUNG.indexOf(akhir) !== -1) continue;
       if (a.nodeValue.slice(-1) !== ZWJ) a.nodeValue += ZWJ;
       if (b.nodeValue.charAt(0) !== ZWJ) b.nodeValue = ZWJ + b.nodeValue;
     }
@@ -3350,6 +3356,9 @@ header{background:linear-gradient(90deg,#b00000,#8c0000 55%,#5e0000)!important}
     $('ke-beranda').addEventListener('click', kembali);
     $('merek').addEventListener('click', () => { if (!$('isi-app').classList.contains('hidden')) kembali(); });
     window.addEventListener('popstate', tampilBeranda);
+    $('btn-home').addEventListener('click', () => {
+      if ($('isi-app').classList.contains('hidden')) window.scrollTo({ top: 0, behavior: 'smooth' }); else kembali();
+    });
     $('btn-suara').addEventListener('click', () => { penyimpanan.simpan('suara', !penyimpanan.baca('suara', true)); gambarSuara(); });
     $('menu-suara').addEventListener('click', () => setTimeout(gambarSuara));
     $('menu-keluar').addEventListener('click', tampilBeranda);
