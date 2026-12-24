@@ -1,5 +1,5 @@
 // Naikkan VERSION setiap kali mengubah file apa pun, agar update masuk ke pengguna.
-const VERSION = '1.9.1';
+const VERSION = '1.11.0';
 const CACHE = 'wazan-' + VERSION;
 const ASET = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png'];
 
